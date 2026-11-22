@@ -24,7 +24,7 @@
 //struct defines
 typedef struct{
 	uint16_t PreScaler;
-	uint16_t Period;
+	uint32_t Period;
 	uint8_t direction;
 
 }TIMER_config_t;

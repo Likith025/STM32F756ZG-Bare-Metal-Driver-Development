@@ -21,6 +21,7 @@ void TimerInit(TIMER_handler_t* timer_handle){
 	else{
 		timer_handle->pTimer->TIM_CR1&=~(1<<4);
 	}
+	timer_handle->pTimer->TIM_EGR|=(1U<<0);
 	timer_handle->pTimer->TIM_CNT=0;
 	TimerResetFlag(timer_handle, Timer_Flag_UIF);
 
