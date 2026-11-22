@@ -34,7 +34,7 @@
 Flash_OperationStatus_t Operation_status;
 
 
-static uint8_t Flash_IsAddressValid(uint32_t address);
+static uint8_t Flash_IsAddressValid(uint32_t address, uint32_t size);
 static Flash_StatusType_e Flash_Write_Byte(uint32_t address, uint8_t data);
 static Flash_StatusType_e Flash_Write_HalfWord(uint32_t address, uint16_t data);
 static Flash_StatusType_e Flash_Write_Word(uint32_t address,uint32_t data);
@@ -198,8 +198,17 @@ Flash_StatusType_e Flash_EraseSector(uint8_t sector_num)
 
 Flash_StatusType_e Flash_Write(Flash_Write_Width_e width,uint32_t address,uint64_t data)
 {
+	uint8_t size=0;
 	Flash_StatusType_e status=Status_OK;
-	if((Flash_IsAddressValid(address)==0)||(Flash_IsLocked()!=0))
+
+	switch (width)
+	{
+	    case FLASH_TYPEPROGRAM_BYTE:     size = 1U; break;
+	    case FLASH_TYPEPROGRAM_HALFWORD: size = 2U; break;
+	    case FLASH_TYPEPROGRAM_WORD:     size = 4U; break;
+	    default:                         size = 0U; break;   /* invalid: check fails */
+	}
+	if((Flash_IsAddressValid(address,size)==0)||(Flash_IsLocked()!=0))
 	{
 		status=Status_ERROR;
 	}
@@ -238,17 +247,19 @@ Flash_StatusType_e Flash_Write(Flash_Write_Width_e width,uint32_t address,uint64
 
 }
 
-static uint8_t Flash_IsAddressValid(uint32_t address)
+static uint8_t Flash_IsAddressValid(uint32_t address, uint32_t size)
 {
-	uint8_t reval=0;
+    uint8_t reval = 0U;
 
-	if(address>=FLASH_BASE_ADDR&&address<=(FLASH_END_ADDR-0x04))
-	{
-		reval=1;
-	}
-	return reval;
+    if ((size != 0U) &&
+        (address >= FLASH_BASE_ADDR) &&
+        (address <= FLASH_END_ADDR) &&
+        ((size - 1U) <= (FLASH_END_ADDR - address)))
+    {
+        reval = 1U;
+    }
+    return reval;
 }
-
 
 static Flash_StatusType_e Flash_Write_Word(uint32_t address, uint32_t data)
 {
