@@ -9,7 +9,7 @@
 #define DRIVER_INC_STM32F7XX_WDT_H_
 
 
-#include "stm32f756xx.h"
+#include "stm32f756zg_reg.h"
 
 
 
