@@ -105,6 +105,8 @@ typedef struct
 #define RTC_BASE_ADDR			(APB1_PERIPH_BASE_ADDR+0x2800)
 #define CAN1_BASE_ADDR			(APB1_PERIPH_BASE_ADDR+0x6400)
 
+#define IWATCHDOG_BASE_ADDR		(APB1_PERIPH_BASE_ADDR+0x3000)
+
 
 //Defining BASE address of peripherals of APB2 BUS regions
 #define	EXTI_BASE_ADDR		(APB2_PERIPH_BASE_ADDR+0x3C00)
@@ -155,7 +157,7 @@ typedef struct
 #define SYSCFG	((SYSCFG_RegDef_t*)SYSCFG_BASE_ADDR)
 
 #define TIMER2 ((TIMER_RegDef_t*)TIMMER_2_BASE_ADDR)
-
+#define I_WATCHDOG ((IWatchdog_RegDef_t*)IWATCHDOG_BASE_ADDR)
 
 //IRQ numbers
 #define	IRQ_NO_EXTI0	6
@@ -297,6 +299,13 @@ typedef struct{
 }TIMER_RegDef_t;
 
 
-
+typedef struct
+{
+	volatile uint32_t IWDG_KR;
+	volatile uint32_t IWDG_PR;
+	volatile uint32_t IWDG_RLR;
+	volatile uint32_t IWDG_SR;
+	volatile uint32_t IWDG_WINR;
+}IWatchdog_RegDef_t;
 
 #endif /* INC_STM32F756ZG_REG_H_ */

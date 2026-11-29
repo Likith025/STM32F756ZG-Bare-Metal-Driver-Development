@@ -62,96 +62,124 @@
 //	}
 //
 
-#include <stdint.h>
-#include "stm32f756zg_reg.h"
-#include "stm32f7xx_flash_ctrl_driver.h"
-
-#define TEST_FLASH_ADDRESS    (0x08080000U)
-#define TEST_FLASH_SECTOR     (6U)
-
-volatile uint8_t  byte_readback;
-volatile uint16_t halfword_readback;
-volatile uint32_t word_readback;
-volatile uint64_t doubleword_readback;
-
-volatile uint8_t byte_test_result;
-volatile uint8_t halfword_test_result;
-volatile uint8_t word_test_result;
-volatile uint8_t doubleword_test_result;
-
-volatile Flash_StatusType_e test_status;
+#include "stm32f7xx_wdt.h"
 
 int main(void)
 {
-    Flash_StatusType_e status = Status_OK;
+    Iwdt_config_t wdt_config;
 
-    const uint8_t byte_data = 0xA5U;
-    const uint16_t halfword_data = 0xABCDU;
-    const uint32_t word_data = 0x12345678U;
-    const uint64_t doubleword_data = 0x123456789ABCDEF0ULL;
+    /* Configure IWDG */
+    wdt_config.Prescaler = IWDT_PRESCALER_256;
+    wdt_config.Reload    = 100U;
 
-    /* Unlock Flash */
-    status = Flash_Unlock();
-
-    if (status == Status_OK)
+    /* Initialize watchdog */
+    if (Iwdt_Init(wdt_config) != IWDT_OK)
     {
-        /* Erase sector 6 */
-        status = Flash_EraseSector(TEST_FLASH_SECTOR);
-    }
-
-    /* BYTE WRITE */
-    if (status == Status_OK)
-    {
-        status = Flash_Write(FLASH_TYPEPROGRAM_BYTE,
-                             TEST_FLASH_ADDRESS,
-                             byte_data);
-
-        byte_readback = *(volatile uint8_t *)TEST_FLASH_ADDRESS;
-
-        byte_test_result =
-            ((status == Status_OK) &&
-             (byte_readback == byte_data)) ? 1U : 0U;
-    }
-
-    /* HALFWORD WRITE */
-    if (status == Status_OK)
-    {
-        status = Flash_Write(FLASH_TYPEPROGRAM_HALFWORD,
-                             TEST_FLASH_ADDRESS + 2U,
-                             halfword_data);
-
-        halfword_readback =
-            *(volatile uint16_t *)(TEST_FLASH_ADDRESS + 2U);
-
-        halfword_test_result =
-            ((status == Status_OK) &&
-             (halfword_readback == halfword_data)) ? 1U : 0U;
-    }
-
-    /* WORD WRITE */
-    if (status == Status_OK)
-    {
-        status = Flash_Write(FLASH_TYPEPROGRAM_WORD,
-                             TEST_FLASH_ADDRESS + 4U,
-                             word_data);
-
-        word_readback =
-            *(volatile uint32_t *)(TEST_FLASH_ADDRESS + 4U);
-
-        word_test_result =
-            ((status == Status_OK) &&
-             (word_readback == word_data)) ? 1U : 0U;
+        while (1);
     }
 
 
-
-    /* Lock Flash */
-    Flash_Lock();
-
-    test_status = status;
 
     while (1)
     {
-        /* Inspect test results in the debugger */
+        /*
+         * Intentionally do NOT call Iwdt_Refresh().
+         *
+         * MCU should reset when watchdog counter reaches zero.
+         */
+    	//Iwdt_Refresh();
     }
 }
+//#include <stdint.h>
+//#include "stm32f756zg_reg.h"
+//#include "stm32f7xx_flash_ctrl_driver.h"
+//
+//#define TEST_FLASH_ADDRESS    (0x08080000U)
+//#define TEST_FLASH_SECTOR     (6U)
+//
+//volatile uint8_t  byte_readback;
+//volatile uint16_t halfword_readback;
+//volatile uint32_t word_readback;
+//volatile uint64_t doubleword_readback;
+//
+//volatile uint8_t byte_test_result;
+//volatile uint8_t halfword_test_result;
+//volatile uint8_t word_test_result;
+//volatile uint8_t doubleword_test_result;
+//
+//volatile Flash_StatusType_e test_status;
+//
+//int main(void)
+//{
+//    Flash_StatusType_e status = Status_OK;
+//
+//    const uint8_t byte_data = 0xA5U;
+//    const uint16_t halfword_data = 0xABCDU;
+//    const uint32_t word_data = 0x12345678U;
+//    const uint64_t doubleword_data = 0x123456789ABCDEF0ULL;
+//
+//    /* Unlock Flash */
+//    status = Flash_Unlock();
+//
+//    if (status == Status_OK)
+//    {
+//        /* Erase sector 6 */
+//        status = Flash_EraseSector(TEST_FLASH_SECTOR);
+//    }
+//
+//    /* BYTE WRITE */
+//    if (status == Status_OK)
+//    {
+//        status = Flash_Write(FLASH_TYPEPROGRAM_BYTE,
+//                             TEST_FLASH_ADDRESS,
+//                             byte_data);
+//
+//        byte_readback = *(volatile uint8_t *)TEST_FLASH_ADDRESS;
+//
+//        byte_test_result =
+//            ((status == Status_OK) &&
+//             (byte_readback == byte_data)) ? 1U : 0U;
+//    }
+//
+//    /* HALFWORD WRITE */
+//    if (status == Status_OK)
+//    {
+//        status = Flash_Write(FLASH_TYPEPROGRAM_HALFWORD,
+//                             TEST_FLASH_ADDRESS + 2U,
+//                             halfword_data);
+//
+//        halfword_readback =
+//            *(volatile uint16_t *)(TEST_FLASH_ADDRESS + 2U);
+//
+//        halfword_test_result =
+//            ((status == Status_OK) &&
+//             (halfword_readback == halfword_data)) ? 1U : 0U;
+//    }
+//
+//    /* WORD WRITE */
+//    if (status == Status_OK)
+//    {
+//        status = Flash_Write(FLASH_TYPEPROGRAM_WORD,
+//                             TEST_FLASH_ADDRESS + 4U,
+//                             word_data);
+//
+//        word_readback =
+//            *(volatile uint32_t *)(TEST_FLASH_ADDRESS + 4U);
+//
+//        word_test_result =
+//            ((status == Status_OK) &&
+//             (word_readback == word_data)) ? 1U : 0U;
+//    }
+//
+//
+//
+//    /* Lock Flash */
+//    Flash_Lock();
+//
+//    test_status = status;
+//
+//    while (1)
+//    {
+//        /* Inspect test results in the debugger */
+//    }
+//}
