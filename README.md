@@ -1,92 +1,93 @@
-# STM32F756ZG Bare-Metal Driver Development
+# STM32F756ZG | Bare-Metal Driver Development
 
-This repository contains bare-metal peripheral drivers for the STM32F756ZG,
-implemented using direct register-level programming without STM32 HAL or middleware.
+A collection of peripheral drivers developed from scratch for the **STM32F756ZG (ARM Cortex-M7)** using direct register-level programming.
 
-The focus of this project is to understand how peripherals work at the hardware
-level by using the reference manual and building drivers from scratch.
+This project focuses on understanding the internal working of STM32 peripherals by working directly with hardware registers, without relying on STM32 HAL or other peripheral abstraction libraries.
 
----
-
-## Implemented Drivers
-
-| Peripheral | Status   | Description                      |
-|------------|----------|----------------------------------|
-| RCC        | Complete | Peripheral clock configuration   |
-| GPIO       | Complete | Digital input/output             |
-| EXTI       | Complete | External interrupt handling      |
-| USART      | Complete | Serial communication             |
-| NVIC       | Complete | Interrupt controller             |
-| Timers     | Complete | General-purpose + PWM            |
-| SPI        | Planned  | Serial peripheral interface      |
-| I2C        | Planned  | Inter-integrated communication   |
-| DMA        | Planned  | Data transfer engine             |
+The drivers are developed using the STM32 reference manual, with an emphasis on modularity, hardware-level understanding and reusable embedded C code.
 
 ---
 
-## Project Structure
+## Supported Peripherals
 
-```
+| Driver | Implementation | Description |
+|---|---|---|
+| RCC | Complete | Peripheral clock configuration |
+| GPIO | Complete | Input, output and pin configuration |
+| EXTI | Complete | External interrupt configuration and handling |
+| NVIC | Complete | Interrupt enable, disable and priority configuration |
+| USART | Complete | Polling and interrupt-based serial communication |
+| TIM | Complete | General-purpose timer configuration |
+| PWM | Complete | Timer-based PWM generation |
+| IWDG | Complete | Independent watchdog configuration |
+| Flash | Complete | Flash unlock, sector erase, status and programming operations |
+
+---
+
+## Technical Highlights
+
+- **Register-Level Programming:** Direct access to memory-mapped peripheral registers.
+- **Hardware Abstraction:** Modular driver architecture with separate source and header files.
+- **Interrupt Handling:** Peripheral interrupt configuration and NVIC integration.
+- **Serial Communication:** USART transmission and reception using polling and interrupt-based approaches.
+- **Timer Configuration:** Prescaler, auto-reload and PWM configuration.
+- **Flash Operations:** Low-level Flash memory access, sector erase and programming.
+- **Watchdog:** Independent watchdog configuration for system monitoring.
+- **Hardware Register Definitions:** Custom register structures and bit definitions based on the reference manual.
+
+---
+
+## Repository Structure
+
+```text
 .
 ├── driver/
-│   ├── driver_src/    # Peripheral driver implementations
-│   └── driver_inc/    # Header files and register definitions
-├── bsp/               # Board support / hardware-specific setup
-├── Src/               # Application code
-└── Startup/           # Startup code and vector table
+│   ├── driver_src/       # Peripheral driver implementations
+│   └── driver_inc/       # Driver headers and register definitions
+├── bsp/                  # Board-specific configurations
+├── Src/                  # Application code
+└── Startup/              # Startup code and vector table
 ```
----
-
-## Key Features
-
-- Direct register-level programming (no HAL)
-- Register structures implemented based on RM0385
-- Proper use of `volatile` for hardware registers
-- Modular driver design for reuse across projects
 
 ---
 
-## Target Hardware
+## Hardware Platform
 
-- MCU: STM32F756ZG
-- Core: ARM Cortex-M7
-- Board: STM32 Nucleo-144
-- Max Clock: 216 MHz
+| Component | Specification |
+|---|---|
+| Microcontroller | STM32F756ZG |
+| Architecture | ARM Cortex-M7 |
+| Development Board | STM32 Nucleo-144 |
+| Maximum Core Frequency | 216 MHz |
+| Programming Language | Embedded C |
 
 ---
 
-## Build & Run
+## Development Environment
+
+- **IDE:** STM32CubeIDE
+- **Debugger:** ST-LINK
+- **Reference:** STM32F7 Reference Manual (RM0385)
+- **Hardware:** STM32 Nucleo-144
+
+---
+
+## Getting Started
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/Likith025/STM32F756ZG-Bare-Metal-Driver-Development.git
+
 cd STM32F756ZG-Bare-Metal-Driver-Development
 ```
 
-Build using STM32CubeIDE or GCC ARM toolchain.
-Flash to STM32 Nucleo board and test using example applications.
-
----
-
-## Examples
-
-| Peripheral | Test                                              |
-|------------|---------------------------------------------------|
-| USART      | Data transmission at 115200 baud (polling + IT)   |
-| GPIO       | LED toggle verified on board                      |
-| EXTI       | Button interrupt triggers handler                 |
-| Timer/PWM  | Duty cycle control verified using timer registers |
+Open the project in STM32CubeIDE, build the firmware and flash it to the STM32 Nucleo-144 board.
 
 ---
 
 ## References
 
-- [RM0385 Reference Manual](https://www.st.com/resource/en/reference_manual/rm0385-stm32f75xxx-and-stm32f74xxx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf)
+- [STM32F7 Reference Manual – RM0385](https://www.st.com/resource/en/reference_manual/rm0385-stm32f75xxx-and-stm32f74xxx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf)
 - [STM32F756ZG Datasheet](https://www.st.com/en/microcontrollers-microprocessors/stm32f756zg.html)
-- ARM Cortex-M7 Technical Reference Manual
-
-## Documentation
-
-Generate locally using Doxygen:
-```bash
-doxygen Doxyfile
-```
+- [ARM Cortex-M7 Technical Reference Manual](https://developer.arm.com/documentation/100166/latest/)
